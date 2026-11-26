@@ -1,11 +1,10 @@
 import site from '@config/site.json'
 
 /**
- * Analytics is off unless an id is configured. Cloudflare Web Analytics and Plausible are
- * cookieless and start right away; Google Analytics only loads after the visitor accepts.
+ * Analytics is off unless an id is configured. Cloudflare Web Analytics is cookieless and
+ * starts right away; Google Analytics only loads after the visitor accepts.
  */
 const GA = (import.meta.env.VITE_GA_ID as string) || site.analytics.gaMeasurementId
-const PLAUSIBLE = (import.meta.env.VITE_PLAUSIBLE_DOMAIN as string) || site.analytics.plausibleDomain
 const CLOUDFLARE = (import.meta.env.VITE_CF_BEACON as string) || site.analytics.cloudflareToken
 const CONSENT_KEY = 'mytno:analytics-consent'
 
@@ -44,7 +43,6 @@ export function initAnalytics() {
   if (CLOUDFLARE) {
     load('https://static.cloudflareinsights.com/beacon.min.js', { 'data-cf-beacon': JSON.stringify({ token: CLOUDFLARE }) }, true)
   }
-  if (PLAUSIBLE) load('https://plausible.io/js/script.js', { 'data-domain': PLAUSIBLE, defer: '' })
   if (GA && consentGiven()) startGoogleAnalytics()
 }
 

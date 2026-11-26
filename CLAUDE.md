@@ -702,33 +702,27 @@ DGT fee, plates, mandatory lighting conversion.
   drift. It is the one page that boots no app — its body sits outside `#app`, where Vue
   cannot replace it, and the module script is stripped. English only: it exists to be
   linked from Hacker News and Reddit, which is where a new domain gets its first links.
-- **Cloudflare cannot count people; Plausible is there for that.** Cloudflare Web
-  Analytics is cookieless and therefore has no identifier at all: it reports page views and
-  visits — a visit being a page view whose referrer is off-site — and no unique-visitor
-  number exists in it to find. Plausible is the cookieless way to get one: a hash of a
-  salt with the IP and the user agent, the salt rotating every 24 hours, so nobody can be
-  followed past midnight. That rotation is also its limit — someone who comes back on
-  another day counts again, so a month's “unique visitors” leans high. It barely matters
-  here: bringing a car in is a once-in-years decision, so returning visitors are near zero
-  and visits are already close to people. `plausibleDomain` in `config/site.json` switches
-  it on; `analytics.ts` loads it beside the Cloudflare beacon, both gated to the real host.
-  Two things to know. It needs a paid Plausible account — the site has to exist in that
-  dashboard before a single event is kept, and nothing in the repository can do that step.
-  And `plausible.io` sits on the common ad-block lists, so its number reads low against
-  Cloudflare's; the fix is proxying the script from our own domain, which on Pages means a
-  Function, which is why it has not been done. Keep both: the pair is the cross-check.
+- **Cloudflare cannot count people, and that is accepted.** Cloudflare Web Analytics is cookieless and
+  has no identifier at all: it reports page views and visits (a page view whose referrer is off-site),
+  never unique visitors. Bringing a car in is a once-in-years decision, so visits are already close to
+  people. Plausible was loaded beside it until 26 Nov 2026 and was removed at Serhii's request: it
+  needed a paid account and sat on the ad-block lists. Do not bring it back.
 - **Analytics counts only the real address.** Every preview deploy, `mytno.pages.dev`, whatever is
   left of the old GitHub Pages host and every developer's localhost serves the same bundle, and each
   was arriving as its own line in Top hosts — `mytno.app` at 4.4k next to `mytno.pages.dev` at 630 and
   a handful of `:80` and `:4173` variants. `src/lib/analytics.ts` now refuses to start unless
   `location.hostname` is `site.host`. Cloudflare keeps what it already recorded, so the old rows stay;
   the list stops growing.
+- **The zone's own RUM injection must stay off** (`/zones/{id}/settings/rum` = `off`). It was `on`
+  from 12 Sep to 26 Nov 2026: Cloudflare injected a second beacon that posted to `/cdn-cgi/rum` on our
+  own host, got a 404, and claimed `window.__cfBeacon` first, so the beacon from `analytics.ts` stayed
+  silent. Web Analytics recorded nothing for those eleven weeks; the zone's HTTP analytics did.
 - **Analytics is Cloudflare Web Analytics**, cookieless and needing no consent banner, so it starts
-  with the page like Plausible would. The beacon token `c24ddec15eb2411bb19396cbbe450ff6` sits in
+  with the page. The beacon token `c24ddec15eb2411bb19396cbbe450ff6` sits in
   `config/site.json` — it is not a secret, it is visible in the HTML it measures. Cloudflare's own
   auto-install was on but had no rule under it, which is why nothing was ever injected; it is off now
-  and the beacon is loaded by `src/lib/analytics.ts` instead, where the code can be read. Plausible
-  and GA4 remain configurable in the same place, GA4 still behind the consent bar.
+  and the beacon is loaded by `src/lib/analytics.ts` instead, where the code can be read. GA4
+  remains configurable in the same place (`gaMeasurementId`, empty for now), behind the consent bar.
 - **Google Search Console is verified at the domain**, by the TXT record
   `google-site-verification=8_Cttd0PYtM6uevwYA08MGx6drWxQEn24W2Ppsfi8GI`, which covers `www` and every
   path. Nothing about it lives in the repository. The sitemap is listed in `robots.txt`, so Google
@@ -772,8 +766,11 @@ Live, tested and pushed. HEAD `af02709`.
 - **Two GitHub accounts.** `gh` is logged in as **buhaenko**, the personal one and the only one this
   project goes to; the machine's SSH key belongs to `SerhiiBuhaenko`. The remote is therefore HTTPS
   through the `gh` credential helper — do not switch it back to SSH.
-- **Email.** `feedback@mytno.app` forwards through Cloudflare Email Routing to
-  `buhaienko.serhii@gmail.com` (verified).
+- **Email.** Cloudflare Email Routing forwards `feedback@mytno.app` and, through the catch-all,
+  every other `@mytno.app` address to `s.g.bugaenko@gmail.com` (verified). Until 26 Nov 2026 the
+  catch-all dropped mail and `feedback@` went to `buhaienko.serhii@gmail.com`. The Cloudflare
+  credential in `~/homeprojects/cloudflare.txt` is a Global API Key (`cfk_`): send it as
+  `X-Auth-Key` with `X-Auth-Email`, not as a Bearer token.
 
 **Next, in the order it is worth doing:**
 1. **Google Search Console** — the site is not verified anywhere, so nothing is submitted. Needs a

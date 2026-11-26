@@ -84,5 +84,5 @@ Leave `VITE_BASE` unset: it exists for GitHub Pages, which serves the site from 
 GitHub only runs the checks: `.github/workflows/ci.yml` builds and tests every push to `main`.
 Deployment is Cloudflare's alone.
 
-Analytics is off until configured: set `VITE_PLAUSIBLE_DOMAIN` (cookieless, no banner) or `VITE_GA_ID`
+Analytics is off until configured: set `VITE_CF_BEACON` (Cloudflare Web Analytics, cookieless, no banner) or `VITE_GA_ID`
 (Google Analytics 4, loaded only after the visitor accepts in the consent bar).
